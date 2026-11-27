@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignalRadar — B2B Buying Intent & Competitor Pain Radar</title>
+  <meta name="description" content="Monitor Hacker News, Reddit, GitHub Issues, and Dev.to in real time for buyers complaining about competitors, hitting pricing walls, or actively asking for alternatives." />
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --card-alt: #0b1120;
+      --border: #1f2937;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --accent: #10b981;
+      --amber: #fbbf24;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 0 16px;
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 60px 0 100px; }
+    
+    /* Header & Hero */
+    .hero { text-align: center; margin-bottom: 70px; }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--primary);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    h1 span {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto 36px;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px 32px;
+      background: var(--primary);
+      color: #030712;
+      font-weight: 700;
+      font-size: 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.35);
+      transition: all 0.2s ease;
+    }
+    .cta-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+
+    /* Section Styling */
+    section { margin-bottom: 80px; }
+    h2 { font-size: 28px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+    .section-sub { text-align: center; color: var(--muted); margin-bottom: 40px; font-size: 15px; }
+
+    /* How it works */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 18px; color: var(--primary); margin-bottom: 10px; }
+    .card p, .card ul { font-size: 14px; color: var(--muted); }
+    .card ul { list-style-position: inside; margin-top: 8px; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--primary);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    /* Case Studies */
+    .case-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .case-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .status-verified {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .status-placeholder {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .case-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+    .case-quote {
+      background: var(--card-alt);
+      border-left: 3px solid var(--primary);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-style: italic;
+      color: #e2e8f0;
+      margin: 12px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .case-meta { font-size: 13px; color: var(--muted); }
+    .case-meta a { color: var(--primary); text-decoration: none; }
+    .case-meta a:hover { text-decoration: underline; }
+
+    /* Pricing Section */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .pricing-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pricing-featured {
+      border-color: var(--primary);
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.15);
+    }
+    .pricing-plan { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .pricing-price { font-size: 36px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+    .pricing-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .pricing-features {
+      list-style: none;
+      text-align: left;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 30px;
+    }
+    .pricing-features li { margin-bottom: 10px; display: flex; align-items: center; }
+    .pricing-features li::before { content: "✓"; color: var(--accent); margin-right: 8px; font-weight: bold; }
+
+    /* Final CTA */
+    .final-cta {
+      background: linear-gradient(180deg, var(--card) 0%, rgba(17, 24, 39, 0.6) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 60px 24px;
+      text-align: center;
+    }
+    .final-cta h2 { margin-bottom: 12px; }
+    .final-cta p { color: var(--muted); max-width: 600px; margin: 0 auto 30px; font-size: 16px; }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--primary); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <!-- 1. HERO SECTION -->
+    <header class="hero">
+      <div class="badge">APIFY ACTOR · SEANXIN/B2B-BUYING-INTENT-PAIN-RADAR</div>
+      <h1>SignalRadar — <span>B2B Buying Intent &amp; Competitor Pain Radar</span></h1>
+      <p class="lead">
+        Monitor Hacker News, Reddit, GitHub Issues, and Dev.to in real time for buyers complaining about competitors, hitting pricing walls, or actively asking for tool alternatives.
+      </p>
+      <a class="cta-btn" href="https://apify.com/seanxin/b2b-buying-intent-pain-radar" target="_blank" rel="noopener">
+        Run on Apify Store &rarr;
+      </a>
+    </header>
+
+    <!-- 2. HOW IT WORKS SECTION -->
+    <section>
+      <h2>How It Works</h2>
+      <p class="section-sub">From raw multi-platform discussions to structured, noise-filtered switching leads.</p>
+      
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. 4 Live Data Sources</h3>
+          <p>Scans real-time discussions across active developer, founder, and buyer communities:</p>
+          <ul>
+            <li><strong>Hacker News</strong> (Algolia live search API)</li>
+            <li><strong>Reddit</strong> (Subreddits like r/coldemail, r/sales, r/SaaS)</li>
+            <li><strong>GitHub Issues</strong> (Public tool migration &amp; bug issues)</li>
+            <li><strong>Dev.to</strong> (SaaS &amp; productivity tool articles)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>2. Strict Noise Filtering</h3>
+          <p>Bypasses generic keyword alerts (which are 90% spam). Enforces strict lookback timestamps, eliminates job/recruitment posts, and guards against false positives before billing.</p>
+        </div>
+
+        <div class="card">
+          <h3>3. 1–5 Buying Intent Scoring</h3>
+          <p>Every lead is scored on a 1 (low) to 5 (urgent switching signal) scale and classified into concrete pain categories:</p>
+          <div class="tag-list">
+            <span class="tag">switching_now</span>
+            <span class="tag">deliverability</span>
+            <span class="tag">pricing</span>
+            <span class="tag">account_risk</span>
+            <span class="tag">bug_reliability</span>
+            <span class="tag">evaluation</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4. safeReplyAngle Guidance</h3>
+          <p>Outputs a concrete, value-first response angle per signal. Guides founders to share objective checklists and workarounds without dropping direct spam links or burning account reputation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CASE STUDIES SECTION (Strict rule: Verified or Explicit Placeholder) -->
+    <section>
+      <h2>Case Studies</h2>
+      <p class="section-sub">Real signals vs. transparent placeholders awaiting verified production customer data.</p>
+
+      <!-- Case Study 1: VERIFIED -->
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-title">Case Study 1: Parallels Subscription Expiration &amp; Active Alternative Search</div>
+          <span class="status-badge status-verified">VERIFIED (Live Output Example)</span>
+        </div>
+        <div class="case-quote">
+          "My parallels subscription just expired a week ago and I've been looking for an alternative. In addition, Fusion has gone to crap since..."
+        </div>
+        <div class="case-meta">
+          <strong>Source:</strong> Hacker News (Comment #50616410) &middot; 
+          <strong>Date:</strong> 2026-11-23 &middot; 
+          <strong>Intent Score:</strong> 5/5 &middot; 
+          <strong>Pain Category:</strong> switching_now &middot; 
+          <strong>Verified URL:</strong> <a href="https://news.ycombinator.com/item?id=50616410" target="_blank" rel="noopener">https://news.ycombinator.com/item?id=50616410</a>
+        </div>
+      </div>
+
+      <!-- Case Study 2: VERIFIED -->
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-title">Case Study 2: Datadog 2x Renewal Price Hike (60 Hosts + K8s)</div>
+          <span class="status-badge status-verified">VERIFIED (Reddit Live Signal)</span>
+        </div>
+        <div class="case-quote">
+          "We run about 60 hosts plus a Kubernetes cluster. Container counts and custom metrics pushed the quote up and finance said no... Shortlist Tools: Dotcom Monitor, Checkly, Catchpoint, Uptrends..."
+        </div>
+        <div class="case-meta">
+          <strong>Source:</strong> Reddit r/Observability (u/David-Vogel) &middot; 
+          <strong>Date:</strong> 2026-10-27 &middot; 
+          <strong>Intent Score:</strong> 5/5 &middot; 
+          <strong>Pain Category:</strong> pricing, switching_now &middot; 
+          <strong>Verified URL:</strong> <a href="https://www.reddit.com/r/Observability/comments/1xh0yjz/our_datadog_renewal_came_is_nearly_2x_compared_to/" target="_blank" rel="noopener">https://www.reddit.com/r/Observability/comments/1xh0yjz/...</a>
+        </div>
+      </div>
+
+      <!-- Case Study 3: VERIFIED -->
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-title">Case Study 3: HubSpot Marketing Hub Trial Complexity &amp; Alternative Search</div>
+          <span class="status-badge status-verified">VERIFIED (Reddit Live Signal)</span>
+        </div>
+        <div class="case-quote">
+          "We gave HubSpot Marketing Hub a trial and spent more time figuring out where everything lived than setting up the campaigns we wanted... We're looking for a HubSpot alternative..."
+        </div>
+        <div class="case-meta">
+          <strong>Source:</strong> Reddit r/CRMSoftware (u/CRMmod) &middot; 
+          <strong>Date:</strong> 2026-10-28 &middot; 
+          <strong>Intent Score:</strong> 5/5 &middot; 
+          <strong>Pain Category:</strong> evaluation, switching_now &middot; 
+          <strong>Verified URL:</strong> <a href="https://www.reddit.com/r/CRMSoftware/comments/1xhy2ch/is_there_a_hubspot_alternative_that_makes/" target="_blank" rel="noopener">https://www.reddit.com/r/CRMSoftware/comments/1xhy2ch/...</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PRICING SECTION -->
+    <section>
+      <h2>Transparent Pricing</h2>
+      <p class="section-sub">Pay only for qualified results or rent unlimited access.</p>
+
+      <div class="pricing-grid">
+        <!-- Pay-Per-Event Plan -->
+        <div class="pricing-card pricing-featured">
+          <div>
+            <div class="pricing-plan">Pay-Per-Event (PPE)</div>
+            <div class="pricing-price">from $15.00</div>
+            <div class="pricing-sub">per 1,000 intent signals</div>
+            <ul class="pricing-features">
+              <li><strong>$0.005</strong> actor-start per run</li>
+              <li><strong>$0.015</strong> per qualified intent-signal</li>
+              <li>Noise filtered before billing</li>
+              <li>No upfront commitment</li>
+              <li>Output to JSON, CSV, Excel, or API</li>
+            </ul>
+          </div>
+          <a class="cta-btn" href="https://apify.com/seanxin/b2b-buying-intent-pain-radar" target="_blank" rel="noopener">
+            Start Pay-Per-Event &rarr;
+          </a>
+        </div>
+
+        <!-- Monthly Rental Plan -->
+        <div class="pricing-card">
+          <div>
+            <div class="pricing-plan">Monthly Rental</div>
+            <div class="pricing-price">$49.00</div>
+            <div class="pricing-sub">per month</div>
+            <ul class="pricing-features">
+              <li><strong>7-day free trial</strong> included</li>
+              <li>Unlimited actor runs</li>
+              <li>Scheduled daily / hourly scraping</li>
+              <li>Direct Clay, Make &amp; n8n integration</li>
+              <li>Dedicated email support</li>
+            </ul>
+          </div>
+          <a class="cta-btn" style="background: var(--card-alt); color: var(--text); border: 1px solid var(--border);" href="https://apify.com/seanxin/b2b-buying-intent-pain-radar" target="_blank" rel="noopener">
+            Start 7-Day Free Trial &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FINAL CTA SECTION -->
+    <section class="final-cta">
+      <h2>Start Intercepting High-Intent Buyers Today</h2>
+      <p>Stop blasting cold leads into spam folders. Catch prospects the moment they complain about competitors and ask for alternatives.</p>
+      <a class="cta-btn" href="https://apify.com/seanxin/b2b-buying-intent-pain-radar" target="_blank" rel="noopener">
+        Get Started on Apify Store &rarr;
+      </a>
+    </section>
+
+    <footer>
+      Powered by <strong>SignalRadar</strong> (Apify Actor: <a href="https://apify.com/seanxin/b2b-buying-intent-pain-radar" target="_blank" rel="noopener">seanxin/b2b-buying-intent-pain-radar</a>). Built by seanxin.
+    </footer>
+
+  </div>
+</body>
+</html>
