@@ -374,9 +374,11 @@
     <section class="card" style="max-width: 680px; margin: 0 auto 80px; text-align: center;">
       <h2 style="margin-bottom: 10px;">Want a Free Weekly Digest or Custom Feed?</h2>
       <p style="color: var(--muted); font-size: 14px; margin-bottom: 20px;">Not ready for Apify yet? Drop your email and target competitors/niche to receive curated high-intent signals.</p>
-      <form id="lead-form" onsubmit="event.preventDefault(); document.getElementById('lead-msg').style.display='block'; this.reset();" style="display: flex; flex-direction: column; gap: 12px;">
-        <input type="email" required placeholder="Work email (e.g. founder@company.com)" style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-alt); color: var(--text); font-size: 14px;" />
-        <input type="text" required placeholder="Target competitors or niche (e.g. HubSpot, cold email)" style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-alt); color: var(--text); font-size: 14px;" />
+      <form id="lead-form" action="https://formsubmit.co/ajax/seanqian0126@outlook.com" method="POST" onsubmit="event.preventDefault(); const f=this; fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(()=>{document.getElementById('lead-msg').style.display='block';f.reset();}).catch(()=>{document.getElementById('lead-msg').innerText='Submission failed, please email seanqian0126@outlook.com directly.';document.getElementById('lead-msg').style.display='block';});" style="display: flex; flex-direction: column; gap: 12px;">
+        <input type="hidden" name="_subject" value="New SignalRadar Lead / Custom Feed Request" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="email" name="email" required placeholder="Work email (e.g. founder@company.com)" style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-alt); color: var(--text); font-size: 14px;" />
+        <input type="text" name="target_niche" required placeholder="Target competitors or niche (e.g. HubSpot, cold email)" style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-alt); color: var(--text); font-size: 14px;" />
         <button type="submit" class="cta-btn" style="border: none; cursor: pointer;">Request Free Sample &rarr;</button>
       </form>
       <p id="lead-msg" style="display: none; color: var(--accent); font-size: 14px; margin-top: 12px;">Request recorded! We will prepare your custom signal sample.</p>
