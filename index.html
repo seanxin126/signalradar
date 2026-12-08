@@ -349,22 +349,21 @@
           </a>
         </div>
 
-        <!-- Monthly Rental Plan -->
+        <!-- Single plan: actor pricing is Pay-Per-Event only (no rental configured) -->
         <div class="pricing-card">
           <div>
-            <div class="pricing-plan">Monthly Rental</div>
-            <div class="pricing-price">$49.00</div>
-            <div class="pricing-sub">per month</div>
+            <div class="pricing-plan">Free Weekly Digest</div>
+            <div class="pricing-price">$0</div>
+            <div class="pricing-sub">curated high-intent signals by email</div>
             <ul class="pricing-features">
-              <li><strong>7-day free trial</strong> included</li>
-              <li>Unlimited actor runs</li>
-              <li>Scheduled daily / hourly scraping</li>
-              <li>Direct Clay, Make &amp; n8n integration</li>
-              <li>Dedicated email support</li>
+              <li>Tell us your competitors or niche</li>
+              <li>Verbatim quotes with source links</li>
+              <li>Intent score 1&ndash;5 and safe reply angle</li>
+              <li>No Apify account needed</li>
             </ul>
           </div>
-          <a class="cta-btn" style="background: var(--card-alt); color: var(--text); border: 1px solid var(--border);" href="https://apify.com/seanxin/b2b-buying-intent-pain-radar" target="_blank" rel="noopener">
-            Start 7-Day Free Trial &rarr;
+          <a class="cta-btn" style="background: var(--card-alt); color: var(--text); border: 1px solid var(--border);" href="#lead-form">
+            Request Free Sample &darr;
           </a>
         </div>
       </div>
@@ -374,7 +373,7 @@
     <section class="card" style="max-width: 680px; margin: 0 auto 80px; text-align: center;">
       <h2 style="margin-bottom: 10px;">Want a Free Weekly Digest or Custom Feed?</h2>
       <p style="color: var(--muted); font-size: 14px; margin-bottom: 20px;">Not ready for Apify yet? Drop your email and target competitors/niche to receive curated high-intent signals.</p>
-      <form id="lead-form" action="https://formsubmit.co/ajax/seanqian0126@outlook.com" method="POST" onsubmit="event.preventDefault(); const f=this; fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(()=>{document.getElementById('lead-msg').style.display='block';f.reset();}).catch(()=>{document.getElementById('lead-msg').innerText='Submission failed, please email seanqian0126@outlook.com directly.';document.getElementById('lead-msg').style.display='block';});" style="display: flex; flex-direction: column; gap: 12px;">
+      <form id="lead-form" action="https://formsubmit.co/ajax/seanqian0126@outlook.com" method="POST" onsubmit="event.preventDefault(); const f=this; fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}}).then(r=>r.json().catch(()=>({})).then(d=>{if(!r.ok||String(d.success)==='false'){throw new Error('submit failed');}document.getElementById('lead-msg').innerText='Request recorded! We will prepare your custom signal sample.';document.getElementById('lead-msg').style.display='block';f.reset();})).catch(()=>{document.getElementById('lead-msg').innerText='Submission failed, please email seanqian0126@outlook.com directly.';document.getElementById('lead-msg').style.display='block';});" style="display: flex; flex-direction: column; gap: 12px;">
         <input type="hidden" name="_subject" value="New SignalRadar Lead / Custom Feed Request" />
         <input type="hidden" name="_captcha" value="false" />
         <input type="email" name="email" required placeholder="Work email (e.g. founder@company.com)" style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-alt); color: var(--text); font-size: 14px;" />
