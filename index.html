@@ -74,6 +74,81 @@
       transition: all 0.2s ease;
     }
     .cta-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+    .cta-btn-pending {
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--amber);
+      box-shadow: none;
+    }
+    .cta-btn-pending:hover { background: #172033; }
+    .hero-pro-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .hero-pro-link:hover { text-decoration: underline; }
+    .pro-offer { max-width: 460px; margin: 0 auto 28px; }
+    .pro-placeholder {
+      margin-top: 14px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--amber);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    #pro .pricing-features li {
+      display: block;
+      align-items: flex-start;
+      min-width: 0;
+    }
+    #pro .pricing-features li::before { flex: none; }
+    .pro-placeholder code, .pro-key code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+    #pro-checkout-msg {
+      margin-top: 12px;
+      text-align: left;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .pro-key {
+      max-width: 800px;
+      margin: 28px auto 0;
+      text-align: left;
+    }
+    .pro-key h3 { font-size: 18px; color: var(--primary); margin: 18px 0 8px; }
+    .pro-key h3:first-child { margin-top: 0; }
+    .pro-key p, .pro-key li { font-size: 14px; color: var(--muted); }
+    .pro-key ol, .pro-key ul { margin: 8px 0 0 1.2em; }
+    .pro-key li { margin-bottom: 8px; }
+    .pro-key a { color: var(--primary); }
+    pre.mcp-config {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      -webkit-overflow-scrolling: touch;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e5e7eb;
+      margin: 10px 0 4px;
+    }
+    @media (max-width: 640px) {
+      #pro .cta-btn { width: 100%; }
+      .pro-offer { max-width: none; }
+    }
 
     /* Section Styling */
     section { margin-bottom: 80px; }
@@ -94,6 +169,7 @@
     }
     .card h3 { font-size: 18px; color: var(--primary); margin-bottom: 10px; }
     .card p, .card ul { font-size: 14px; color: var(--muted); }
+    .card a { color: var(--primary); }
     .card ul { list-style-position: inside; margin-top: 8px; }
     .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .tag {
@@ -148,8 +224,8 @@
       margin: 12px 0;
       border-radius: 0 6px 6px 0;
     }
-    .case-meta { font-size: 13px; color: var(--muted); }
-    .case-meta a { color: var(--primary); text-decoration: none; }
+    .case-meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+    .case-meta a { color: var(--primary); text-decoration: none; overflow-wrap: anywhere; }
     .case-meta a:hover { text-decoration: underline; }
 
     /* Pricing Section */
@@ -220,6 +296,9 @@
       <a class="cta-btn" href="https://apify.com/seanxin/b2b-buying-intent-pain-radar" target="_blank" rel="noopener">
         Run on Apify Store &rarr;
       </a>
+      <div>
+        <a class="hero-pro-link" href="#pro">MCP Pro for Cursor and Claude — $10/mo</a>
+      </div>
     </header>
 
     <!-- 2. HOW IT WORKS SECTION -->
@@ -369,7 +448,113 @@
       </div>
     </section>
 
-    <!-- 5. LEAD CAPTURE / CUSTOM FEED SECTION -->
+    <!-- 5. MCP PRO (Paddle). Checkout stays a placeholder until the seller pastes a real link. See PADDLE-SETUP.md. -->
+    <section id="pro">
+      <h2>MCP Pro</h2>
+      <p class="section-sub">$10/mo raises the cap on both SignalRadar MCP servers. One key works in each server. The seller emails that key after Paddle confirms payment.</p>
+
+      <div class="pro-offer">
+        <div class="pricing-card pricing-featured">
+          <div>
+            <div class="pricing-plan">Pro</div>
+            <div class="pricing-price">$10<span style="font-size: 16px; font-weight: 600; color: var(--muted);">/mo</span></div>
+            <div class="pricing-sub">both MCP servers, billed by Paddle</div>
+            <ul class="pricing-features">
+              <li>competitor-pain-mcp: 500 results per scan (free cap is 5)</li>
+              <li>saas-pricing-changelog-mcp: 50 targets per call (free cap is 3)</li>
+              <li>Same <code>SIGNALRADAR_PRO_KEY</code> in each server</li>
+              <li>Free weekly digest and Apify pay-per-event stay as they are</li>
+            </ul>
+          </div>
+          <!--
+            OWNER: this button takes no payment while the placeholders are unchanged.
+            Paste either:
+              href = a reusable https Paddle checkout link (replace PASTE_PADDLE_CHECKOUT_LINK_HERE)
+            or, preferred for every visitor on this static page:
+              data-paddle-client-token = client-side token (live_... or test_...)
+              data-paddle-price-id = monthly price ID (pri_...)
+            A one-customer "?_ptxn=" payment link is the wrong public href.
+            Full steps: PADDLE-SETUP.md
+          -->
+          <a
+            id="pro-buy"
+            class="cta-btn cta-btn-pending"
+            href="PASTE_PADDLE_CHECKOUT_LINK_HERE"
+            data-paddle-client-token="PASTE_PADDLE_CLIENT_TOKEN_HERE"
+            data-paddle-price-id="PASTE_PADDLE_PRICE_ID_HERE"
+            aria-disabled="true"
+          >Buy Pro — $10/mo</a>
+          <p id="pro-link-status" class="pro-placeholder">
+            <span class="status-badge status-placeholder">Placeholder</span>
+            The Buy button still points at <code>PASTE_PADDLE_CHECKOUT_LINK_HERE</code>. It cannot charge a card until that placeholder is replaced with the seller’s Paddle checkout.
+          </p>
+          <p id="pro-checkout-msg" hidden></p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>competitor-pain-mcp</h3>
+          <p><a href="https://github.com/seanxin126/competitor-pain-mcp" target="_blank" rel="noopener">seanxin126/competitor-pain-mcp</a></p>
+          <ul>
+            <li>Tool: <code>scan_competitor_pain</code></li>
+            <li>Free: up to 5 results per scan</li>
+            <li>Pro: up to 500 results per scan</li>
+            <li>Your own <code>APIFY_TOKEN</code> is still required. Apify bills the actor at the pay-per-event rates above.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>saas-pricing-changelog-mcp</h3>
+          <p><a href="https://github.com/seanxin126/saas-pricing-changelog-mcp" target="_blank" rel="noopener">seanxin126/saas-pricing-changelog-mcp</a></p>
+          <ul>
+            <li>Tools: <code>check_competitor_releases</code> and <code>scan_pricing_changes</code></li>
+            <li>Free: up to 3 GitHub repos or pricing URLs per call</li>
+            <li>Pro: up to 50 targets per call</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card pro-key">
+        <h3>How you get the Pro key</h3>
+        <ol>
+          <li>Pay $10/mo with the Buy button after the seller has published the Paddle checkout. Paddle emails a payment receipt to the address you enter there.</li>
+          <li>The seller emails the Pro key to that same address. Paddle’s receipt is the payment record. The key arrives in a separate email from the seller, and you paste it in yourself. This page has no server that can create or display a key.</li>
+          <li>If the key has not arrived after the receipt, email <a href="mailto:seanqian0126@outlook.com">seanqian0126@outlook.com</a> with the receipt.</li>
+          <li>Set <code>SIGNALRADAR_PRO_KEY</code> to that key in each MCP server you use, then restart the client. With no key, both servers stay on the free caps.</li>
+        </ol>
+
+        <h3>competitor-pain-mcp</h3>
+        <p>Add the key next to your Apify token:</p>
+        <pre class="mcp-config"><code>{
+  "mcpServers": {
+    "competitor-pain-radar": {
+      "command": "node",
+      "args": ["/path/to/competitor-pain-mcp/index.js"],
+      "env": {
+        "APIFY_TOKEN": "apify_api_YOUR_TOKEN",
+        "SIGNALRADAR_PRO_KEY": "the key the seller emailed"
+      }
+    }
+  }
+}</code></pre>
+
+        <h3>saas-pricing-changelog-mcp</h3>
+        <p>This server only needs the Pro key:</p>
+        <pre class="mcp-config"><code>{
+  "mcpServers": {
+    "saas-pricing-changelog": {
+      "command": "node",
+      "args": ["/path/to/saas-pricing-changelog-mcp/index.js"],
+      "env": {
+        "SIGNALRADAR_PRO_KEY": "the key the seller emailed"
+      }
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- 6. LEAD CAPTURE / CUSTOM FEED SECTION -->
     <section class="card" style="max-width: 680px; margin: 0 auto 80px; text-align: center;">
       <h2 style="margin-bottom: 10px;">Want a Free Weekly Digest or Custom Feed?</h2>
       <p style="color: var(--muted); font-size: 14px; margin-bottom: 20px;">Not ready for Apify yet? Drop your email and target competitors/niche to receive curated high-intent signals.</p>
@@ -383,7 +568,7 @@
       <p id="lead-msg" style="display: none; color: var(--accent); font-size: 14px; margin-top: 12px;">Request recorded! We will prepare your custom signal sample.</p>
     </section>
 
-    <!-- 6. FINAL CTA SECTION -->
+    <!-- 7. FINAL CTA SECTION -->
     <section class="final-cta">
       <h2>Start Intercepting High-Intent Buyers Today</h2>
       <p>Stop blasting cold leads into spam folders. Catch prospects the moment they complain about competitors and ask for alternatives.</p>
@@ -397,5 +582,118 @@
     </footer>
 
   </div>
+  <script>
+    (function () {
+      var CHECKOUT_PLACEHOLDER = "PASTE_PADDLE_CHECKOUT_LINK_HERE";
+      var TOKEN_PLACEHOLDER = "PASTE_PADDLE_CLIENT_TOKEN_HERE";
+      var PRICE_PLACEHOLDER = "PASTE_PADDLE_PRICE_ID_HERE";
+      var buy = document.getElementById("pro-buy");
+      if (!buy) return;
+
+      var link = (buy.getAttribute("href") || "").trim();
+      var token = (buy.getAttribute("data-paddle-client-token") || "").trim();
+      var priceId = (buy.getAttribute("data-paddle-price-id") || "").trim();
+      var linkReady = /^https:\/\//i.test(link) && link.indexOf(CHECKOUT_PLACEHOLDER) === -1;
+      var tokenReady = /^(test_|live_)/.test(token) && token !== TOKEN_PLACEHOLDER;
+      var priceReady = /^pri_/.test(priceId) && priceId !== PRICE_PLACEHOLDER;
+      var overlayReady = tokenReady && priceReady;
+      var paddleReady = false;
+
+      if (!linkReady) {
+        buy.setAttribute("href", "#pro");
+      }
+
+      function showStatus(text) {
+        var el = document.getElementById("pro-checkout-msg");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = text;
+      }
+
+      function markReady(modeLabel) {
+        buy.classList.remove("cta-btn-pending");
+        buy.removeAttribute("aria-disabled");
+        var note = document.getElementById("pro-link-status");
+        if (note) note.hidden = true;
+        if (modeLabel) showStatus(modeLabel);
+      }
+
+      function ensurePaddle(done) {
+        if (paddleReady && window.Paddle && window.Paddle.Checkout) {
+          done();
+          return;
+        }
+        function init() {
+          if (token.indexOf("test_") === 0 && window.Paddle.Environment) {
+            window.Paddle.Environment.set("sandbox");
+          }
+          window.Paddle.Initialize({
+            token: token,
+            checkout: {
+              settings: {
+                displayMode: "overlay",
+                theme: "dark"
+              }
+            }
+          });
+          paddleReady = true;
+          done();
+        }
+        if (window.Paddle && window.Paddle.Initialize) {
+          init();
+          return;
+        }
+        var existing = document.querySelector("script[data-signalradar-paddle]");
+        if (existing) {
+          existing.addEventListener("load", init);
+          existing.addEventListener("error", function () {
+            showStatus("Paddle Checkout failed to load. Reload the page and try the Buy button again.");
+          });
+          return;
+        }
+        var script = document.createElement("script");
+        script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+        script.async = true;
+        script.setAttribute("data-signalradar-paddle", "1");
+        script.onload = init;
+        script.onerror = function () {
+          showStatus("Paddle Checkout failed to load. Reload the page and try the Buy button again.");
+        };
+        document.head.appendChild(script);
+      }
+
+      if (linkReady) {
+        buy.target = "_blank";
+        buy.rel = "noopener noreferrer";
+        markReady("");
+        var msg = document.getElementById("pro-checkout-msg");
+        if (msg) msg.hidden = true;
+      } else if (overlayReady) {
+        var sandboxNote = token.indexOf("test_") === 0
+          ? "Paddle sandbox checkout is configured. Cards are test cards until you switch the token to a live_ token."
+          : "";
+        markReady(sandboxNote);
+        if (!sandboxNote) {
+          var status = document.getElementById("pro-checkout-msg");
+          if (status) status.hidden = true;
+        }
+        ensurePaddle(function () {});
+      }
+
+      buy.addEventListener("click", function (event) {
+        if (linkReady) return;
+        event.preventDefault();
+        if (!overlayReady) {
+          showStatus("Checkout is not open yet. The Buy button still uses the placeholder " + CHECKOUT_PLACEHOLDER + ", so this click does not take payment.");
+          return;
+        }
+        ensurePaddle(function () {
+          window.Paddle.Checkout.open({
+            items: [{ priceId: priceId, quantity: 1 }]
+          });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
