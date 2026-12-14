@@ -448,10 +448,10 @@
       </div>
     </section>
 
-    <!-- 5. MCP PRO (Paddle). Checkout stays a placeholder until the seller pastes a real link. See PADDLE-SETUP.md. -->
+    <!-- 5. MCP PRO. Overlay checkout uses the live client token and price id. href stays a placeholder on purpose. See PADDLE-SETUP.md. -->
     <section id="pro">
       <h2>MCP Pro</h2>
-      <p class="section-sub">$10/mo raises the cap on both SignalRadar MCP servers. One key works in each server. The seller emails that key after Paddle confirms payment.</p>
+      <p class="section-sub">$10/mo raises the cap on both SignalRadar MCP servers. One signed license key works in each server. The seller emails that key after Paddle confirms payment.</p>
 
       <div class="pro-offer">
         <div class="pricing-card pricing-featured">
@@ -467,27 +467,19 @@
             </ul>
           </div>
           <!--
-            OWNER: this button takes no payment while the placeholders are unchanged.
-            Paste either:
-              href = a reusable https Paddle checkout link (replace PASTE_PADDLE_CHECKOUT_LINK_HERE)
-            or, preferred for every visitor on this static page:
-              data-paddle-client-token = client-side token (live_... or test_...)
-              data-paddle-price-id = monthly price ID (pri_...)
-            A one-customer "?_ptxn=" payment link is the wrong public href.
-            Full steps: PADDLE-SETUP.md
+            OWNER: overlay checkout is the path that serves every visitor.
+            data-paddle-client-token and data-paddle-price-id are the live public values.
+            Leave href as PASTE_PADDLE_CHECKOUT_LINK_HERE.
+            seanxin126.github.io website approval is still In review, so Paddle may
+            refuse this overlay until that host is approved. See PADDLE-SETUP.md.
           -->
           <a
             id="pro-buy"
-            class="cta-btn cta-btn-pending"
+            class="cta-btn"
             href="PASTE_PADDLE_CHECKOUT_LINK_HERE"
-            data-paddle-client-token="PASTE_PADDLE_CLIENT_TOKEN_HERE"
-            data-paddle-price-id="PASTE_PADDLE_PRICE_ID_HERE"
-            aria-disabled="true"
+            data-paddle-client-token="live_5b12e94dfba4a69d6c66fd02ad7"
+            data-paddle-price-id="pri_01m9tjm4enjy1318m6t366rv39"
           >Buy Pro — $10/mo</a>
-          <p id="pro-link-status" class="pro-placeholder">
-            <span class="status-badge status-placeholder">Placeholder</span>
-            The Buy button still points at <code>PASTE_PADDLE_CHECKOUT_LINK_HERE</code>. It cannot charge a card until that placeholder is replaced with the seller’s Paddle checkout.
-          </p>
           <p id="pro-checkout-msg" hidden></p>
         </div>
       </div>
@@ -517,10 +509,10 @@
       <div class="card pro-key">
         <h3>How you get the Pro key</h3>
         <ol>
-          <li>Pay $10/mo with the Buy button after the seller has published the Paddle checkout. Paddle emails a payment receipt to the address you enter there.</li>
-          <li>The seller emails the Pro key to that same address. Paddle’s receipt is the payment record. The key arrives in a separate email from the seller, and you paste it in yourself. This page has no server that can create or display a key.</li>
+          <li>Pay $10/mo with the Buy button. Paddle emails a payment receipt to the address you enter there.</li>
+          <li>The seller emails a signed Pro license key to that same address. The key starts with <code>SRPRO1</code>. Paddle’s receipt is the payment record. You paste the key in yourself. This page has no server that can create or display a key.</li>
           <li>If the key has not arrived after the receipt, email <a href="mailto:seanqian0126@outlook.com">seanqian0126@outlook.com</a> with the receipt.</li>
-          <li>Set <code>SIGNALRADAR_PRO_KEY</code> to that key in each MCP server you use, then restart the client. With no key, both servers stay on the free caps.</li>
+          <li>Set <code>SIGNALRADAR_PRO_KEY</code> to that same key in each MCP server you use, then restart the client. Each server turns on Pro only when that <code>SRPRO1</code> signature verifies. With no valid key, that server stays on the free cap.</li>
         </ol>
 
         <h3>competitor-pain-mcp</h3>

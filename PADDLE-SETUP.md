@@ -1,20 +1,20 @@
 # Paddle setup for the SignalRadar Pro button
 
-The Buy button in `index.html` (`#pro-buy`) does not take payment while its placeholders are unchanged. Paste the values from your own Paddle account. Do not invent a checkout URL.
+The Buy button in `index.html` (`#pro-buy`) opens Paddle overlay checkout from the live client-side token and price ID already filled on that button. The `href` is still `PASTE_PADDLE_CHECKOUT_LINK_HERE` on purpose. Do not invent a checkout URL.
 
 Paddle Billing is the merchant of record. Payouts can be sent by bank wire in CNY (see step 2). Polar is not used: Polar cannot pay a mainland China individual.
 
-## What to paste into `index.html`
+## Values on the Buy button
 
-The button has three placeholders:
+| Attribute | Current value |
+|---|---|
+| `data-paddle-client-token` | Filled with the live client-side token (`live_5b12e94dfba4a69d6c66fd02ad7`). This token is public. It is not an API key. |
+| `data-paddle-price-id` | `pri_01m9tjm4enjy1318m6t366rv39` (the $10/month price). |
+| `href` | `PASTE_PADDLE_CHECKOUT_LINK_HERE` (left in place). |
 
-| Attribute | Placeholder | Replace with |
-|---|---|---|
-| `data-paddle-client-token` | `PASTE_PADDLE_CLIENT_TOKEN_HERE` | Client-side token from Paddle → My account → Settings → Authentication. Sandbox tokens start with `test_`. Live tokens start with `live_`. |
-| `data-paddle-price-id` | `PASTE_PADDLE_PRICE_ID_HERE` | Price ID of the $10/month price. It starts with `pri_`. Copy the price ID, not the product ID (`pro_`). |
-| `href` | `PASTE_PADDLE_CHECKOUT_LINK_HERE` | Leave this in place if you paste the token and price ID. Replace it only when you have a reusable `https://` checkout URL. |
+The button opens [Paddle Checkout](https://developer.paddle.com/build/checkout/build-overlay-checkout) on this page for every visitor, using that token and price ID. A `test_` token would be treated as sandbox (`Paddle.Environment.set("sandbox")`). The value on the button is a `live_` token.
 
-Preferred path for this static site: paste the **client-side token** and the **`pri_` price ID**, and leave the `href` placeholder as it is. The button then opens [Paddle Checkout](https://developer.paddle.com/build/checkout/build-overlay-checkout) on this page for every visitor. A `test_` token is treated as sandbox (`Paddle.Environment.set("sandbox")`) and the page says so.
+Website approval for `seanxin126.github.io` is still **In review**. Live checkout on that domain may be refused until Paddle approves the host. Approval is separate from the price and the client-side token.
 
 If `href` is a real `https://` URL and no longer contains `PASTE_PADDLE_CHECKOUT_LINK_HERE`, the button opens that URL and ignores the token and price ID.
 
@@ -65,7 +65,7 @@ Then add one price on that product:
 - Billing cycle: monthly (`interval` month, `frequency` 1).
 - Quantity minimum 1 and maximum 1. Paddle’s default quantity range is 1–100; a public button should not sell 100 seats.
 
-Copy the price ID (`pri_...`) from the price row menu → Copy price ID.
+The live price ID on the button is `pri_01m9tjm4enjy1318m6t366rv39`.
 
 Docs: [Create products and prices](https://developer.paddle.com/build/products/create-products-prices/).
 
@@ -73,13 +73,13 @@ Docs: [Create products and prices](https://developer.paddle.com/build/products/c
 
 Dashboard: Paddle → My account → Settings → Authentication → create a client-side token.
 
-Paste that token into `data-paddle-client-token`. Client-side tokens are meant to be published on a webpage. Do not put a Paddle API key in `index.html`.
+The live client-side token is already filled in `data-paddle-client-token` on `#pro-buy`. Client-side tokens are meant to be published on a webpage. Do not put a Paddle API key, or the license private key, in `index.html`.
 
 ### 5. Approve the GitHub Pages host (live)
 
 Dashboard: Paddle → My account → Settings → Website approval.
 
-Submit the host `seanxin126.github.io`. Live checkout fails until Paddle approves it. The host must match an approved domain exactly (or its `www.` form). Approving `github.io` or another subdomain does not approve this host.
+Submit the host `seanxin126.github.io`. As of this note, that approval is **In review**. Live checkout on `seanxin126.github.io` may be refused until Paddle approves it, even though the client-side token and price ID are already on the button. The host must match an approved domain exactly (or its `www.` form). Approving `github.io` or another subdomain does not approve this host.
 
 Sandbox does not require domain approval, including on localhost. The live site is not localhost.
 
@@ -105,30 +105,31 @@ Dashboard: Paddle → Checkout → Checkout configuration → Payment methods.
 
 Card is always available for checkout. Turn on any other methods you want. You do not open a separate card-merchant account; Paddle is the merchant of record.
 
-## After someone pays: email the key yourself
+## After someone pays: email a signed SRPRO1 key
 
-Both MCP servers unlock Pro when `SIGNALRADAR_PRO_KEY` is any non-empty string. Confirmed in their `index.js` files:
+Both MCP servers unlock Pro only for a signed `SRPRO1` license in `SIGNALRADAR_PRO_KEY`. A non-empty random string does not unlock Pro. The token form is `SRPRO1.<payload>.<signature>`, an Ed25519 signature over a payload whose product id is `signalradar-pro`. The servers do not call Paddle to check the key.
 
-- `competitor-pain-mcp` — `isPro()` is true when the trimmed env var has length greater than 0. Pro raises the scan cap from 5 to 500. The server does not call Paddle.
-- `saas-pricing-changelog-mcp` — `isPro()` is the same check. Pro raises the per-call target cap from 3 to 50 for `check_competitor_releases` and `scan_pricing_changes`. The server does not call Paddle.
+The landing page says one key works in both servers. That is the intended product: the two license formats are being aligned so one issued key verifies on both.
 
-There is no webhook receiver on this GitHub Pages site, and the servers do not ask Paddle whether a subscription is still active. Canceling in Paddle does not remove a key from someone’s MCP config.
+Those formats are not the same bytes yet:
+
+- `competitor-pain-mcp` on `cursor/paddle-signed-pro-license-c901` signs the base64url text of JSON fields `v`, `product`, `plan`, `email`, `iat`, `exp`, and checks a JWK public key (`billing.config.js`, still `REPLACE_WITH_ED25519_PUBLIC_KEY`). Pro raises the scan cap from 5 to 500.
+- `saas-pricing-changelog-mcp` on `cursor/paddle-signed-licenses-e5f8` signs the raw JSON `{exp, product, sub, v}` and checks a PEM public key (`seller.config.js`, still `REPLACE_WITH_ED25519_PUBLIC_KEY_PEM`). Pro raises the per-call target cap from 3 to 50.
+
+Until that alignment is what buyers run, and the same public key is configured in both servers, a key from one repo’s issuer can fail on the other. The public key placeholders above mean Pro stays off until you paste the public key only. Never commit the private key.
+
+There is no webhook receiver on this GitHub Pages site. Canceling in Paddle does not delete a key from someone’s MCP config. The signature carries an expiry; after `exp`, verification fails and the server stays on the free cap.
 
 When a transaction completes:
 
 1. Open Paddle → Transactions and copy the customer email.
-2. Email that person a Pro key you choose.
-3. They paste it into `SIGNALRADAR_PRO_KEY` and restart the MCP client. The landing page already tells them to expect that email and shows the config.
+2. Sign an `SRPRO1` license for that buyer and email the key. Issuing is manual.
+3. They paste that same key into `SIGNALRADAR_PRO_KEY` on each MCP server and restart the client. The landing page already says to expect that email and shows the config.
 
 The landing page states this manual email on purpose. It does not say Paddle, or this site, will generate or install a key.
 
-`competitor-pain-mcp`’s README and in-server upgrade notice still say Pro is $0/mo and mention “full history & custom radars”. The server code only changes the result cap. This page advertises the cap the code enforces, at $10/mo. Updating that other repository is separate from this site.
+## Sandbox test
 
-## Sandbox test, then live
+The button already has the live client-side token and price ID `pri_01m9tjm4enjy1318m6t366rv39`. A sandbox test means temporarily swapping both values for the sandbox `test_` token and sandbox `pri_` price, then putting these live values back. A sandbox price ID will not charge against the live token.
 
-1. Paste the sandbox `test_` token and the sandbox `pri_` price into `index.html`.
-2. Open the page, click Buy Pro, and pay with card `4242 4242 4242 4242`, any name, any future expiry, CVV `100`.
-3. Confirm the overlay shows a $10/month subscription.
-4. Replace both values with the **live** token and **live** price ID before you send anyone to the public site. A sandbox price ID will not charge in a live account, and the reverse is also true.
-
-Docs for the test card: [Build an overlay checkout](https://developer.paddle.com/build/checkout/build-overlay-checkout).
+Paddle’s overlay test card is `4242 4242 4242 4242`, any name, any future expiry, CVV `100`: [Build an overlay checkout](https://developer.paddle.com/build/checkout/build-overlay-checkout). Live overlay on `seanxin126.github.io` can still fail while website approval is In review.
